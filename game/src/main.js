@@ -656,8 +656,10 @@ function stageShot(name) {
     state.lure.x = 492;
     state.lure.y = 420;
     state.phase = 'descend';
+    // A legal board: one order per layer, never the surge-only koi —
+    // exactly what createOrders can deal.
     state.orders = [
-      { speciesId: 'aurora-koi', speciesName: 'Aurora Koi', layerName: 'Midwater', need: 1, have: 1, reward: 150, done: true },
+      { speciesId: 'pale-perch', speciesName: 'Pale Perch', layerName: 'Shallows', need: 2, have: 2, reward: 10, done: true },
       { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 25, done: false },
       { speciesId: 'glacier-salmon', speciesName: 'Elder Glacier Salmon', layerName: 'The Deep', need: 1, have: 0, reward: 60, done: false },
     ];

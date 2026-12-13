@@ -15,7 +15,7 @@ export function drawHud(ctx, state) {
   drawWalletBlock(ctx, state);
   drawPrompt(ctx, state);
   if (!state.overlay) {
-    drawControlsHint(ctx, state);
+    drawOrdersCard(ctx, state);
     drawCatchLog(ctx, state);
   }
   if (state.surge.active) drawSurgeBanner(ctx, state);
@@ -95,13 +95,30 @@ function drawPrompt(ctx, state) {
   ctx.textAlign = 'left';
 }
 
-function drawControlsHint(ctx, state) {
-  if (state.overlay) return;
-  panel(ctx, 14, VIEW.height - 64, 430, 50, 0.6);
-  ctx.font = `600 13.5px ${FONT}`;
-  ctx.fillStyle = '#cfeeff';
-  ctx.fillText('Mouse aim/steer · SPACE drop & reel · Q sonar · B drill', 26, VIEW.height - 40);
-  ctx.fillText('E night market · L album · H help · P pause · R restart · M mute', 26, VIEW.height - 20);
+// The market order board, always on screen: three orders, one per
+// layer, with live progress. This is the night's checklist — the
+// controls live in the prompt line and the H help panel instead.
+function drawOrdersCard(ctx, state) {
+  if (state.overlay || !state.orders?.length) return;
+  const w = 356;
+  const h = 40 + state.orders.length * 24;
+  const x = 14;
+  const y = VIEW.height - h - 14;
+  panel(ctx, x, y, w, h, 0.74);
+  ctx.font = `800 14px ${FONT}`;
+  ctx.fillStyle = '#ffd75c';
+  ctx.fillText('MARKET ORDERS — bonus paid on landing', x + 14, y + 23);
+  state.orders.forEach((order, i) => {
+    const ry = y + 48 + i * 24;
+    ctx.font = `700 15px ${FONT}`;
+    ctx.fillStyle = order.done ? '#5cf2b8' : '#eafcff';
+    const box = order.done ? '✓' : '○';
+    ctx.fillText(`${box} ${order.speciesName} ${order.have}/${order.need} · ${order.layerName}`, x + 14, ry);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = order.done ? '#5cf2b8' : '#ffd75c';
+    ctx.fillText(order.done ? 'PAID' : `+${order.reward}c`, x + w - 14, ry);
+    ctx.textAlign = 'left';
+  });
 }
 
 // The catch log: last landings with quality and value, plus the running
@@ -238,6 +255,14 @@ function drawShopPanel(ctx, state) {
     ctx.textAlign = 'left';
   });
 
+  if (state.orders?.length) {
+    ctx.font = `700 13.5px ${FONT}`;
+    ctx.fillStyle = '#ffd75c';
+    const board = state.orders
+      .map((o) => `${o.done ? '✓' : '○'} ${o.speciesName.split(' ').slice(-1)[0]} ${o.have}/${o.need} +${o.reward}c`)
+      .join('   ');
+    ctx.fillText(`Orders: ${board}`, SHOP.x + 20, SHOP.y + SHOP.h - 36);
+  }
   const stats = gearStats(state.gear);
   ctx.font = `600 13px ${FONT}`;
   ctx.fillStyle = '#9fc8e8';
@@ -316,6 +341,8 @@ function drawHelpPanel(ctx, state) {
     ['', 'slack shakes fish free. Green time earns Pristine/Perfect.'],
     ['5 · SELL', 'E opens the night market: sell the creel, buy gear that'],
     ['', 'changes the next run. L shows the species album.'],
+    ['ORDERS', 'The market posts 3 orders a night (bottom left), one per'],
+    ['', 'layer. Land the species, the bonus pays on the spot.'],
     ['SURGE', 'When the aurora flares, Aurora Koi rise in midwater'],
     ['', 'for a few seconds at x5 value. Drop everything.'],
   ];
@@ -362,6 +389,7 @@ function drawNightEndPanel(ctx, state) {
     `Tonight was worth: ${state.nightValue} coins`,
     `Still in creel: ${state.creelValue}c (sell at the market)`,
     `Album: ${progress.found} / ${progress.total} species`,
+    `Market orders done: ${state.orders.filter((o) => o.done).length} / ${state.orders.length}`,
     `Coins in purse: ${state.coins}`,
   ];
   lines.forEach((line, i) => ctx.fillText(line, VIEW.width / 2, y + 102 + i * 34));

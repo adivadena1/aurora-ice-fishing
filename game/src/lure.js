@@ -59,7 +59,7 @@ export function stepAscent(lure, dt, reeling, steer, holeX) {
 export function touchingFish(lure, fish) {
   for (const f of fish) {
     if (f.hooked) continue;
-    const reach = f.species.length * 0.42;
+    const reach = f.species.length * 0.33;
     const dx = (f.x - lure.x) / reach;
     const dy = (f.y - lure.y) / (reach * 0.55);
     if (dx * dx + dy * dy <= 1) return f;
@@ -72,7 +72,7 @@ export function chainPositions(lure, time) {
   return lure.chain.map((f, i) => ({
     fish: f,
     x: lure.x + Math.sin(time * 3.2 + i * 1.4 + f.phase) * (12 + i * 6) + (i % 2 ? 16 : -16),
-    y: lure.y + 22 + i * 44,
+    y: lure.y + 26 + i * 58,
     angle: Math.sin(time * 4 + i) * 0.35,
   }));
 }

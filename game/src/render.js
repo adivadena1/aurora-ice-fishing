@@ -98,9 +98,9 @@ function drawAurora(ctx, state) {
   const t = state.time;
   const surge = state.surge.active;
   const ribbons = [
-    { baseY: 52, amp: 20, color: surge ? '92,255,178' : '72,230,170', alpha: surge ? 0.5 : 0.34, speed: 0.35, width: surge ? 23 : 17 },
-    { baseY: 80, amp: 25, color: surge ? '120,240,255' : '80,200,240', alpha: surge ? 0.42 : 0.26, speed: 0.26, width: surge ? 19 : 14 },
-    { baseY: 36, amp: 16, color: surge ? '255,127,212' : '170,110,255', alpha: surge ? 0.4 : 0.2, speed: 0.44, width: surge ? 15 : 10 },
+    { baseY: 52, amp: 20, color: surge ? '92,255,178' : '72,230,170', alpha: surge ? 0.55 : 0.38, speed: 0.35, width: surge ? 34 : 24 },
+    { baseY: 80, amp: 25, color: surge ? '120,240,255' : '80,200,240', alpha: surge ? 0.46 : 0.3, speed: 0.26, width: surge ? 27 : 19 },
+    { baseY: 36, amp: 16, color: surge ? '255,127,212' : '170,110,255', alpha: surge ? 0.44 : 0.24, speed: 0.44, width: surge ? 21 : 14 },
   ];
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -733,6 +733,26 @@ function drawTensionArc(ctx, state) {
   ctx.fillStyle = labelColor;
   ctx.fillText(label, cx, labelY + 18);
   ctx.textAlign = 'left';
+  // Danger meter: how close the chain is to snapping/slipping, read
+  // straight from fight.danger so the loss is never unannounced.
+  const danger = state.fight.danger || 0;
+  if (danger > 0.04) {
+    const dw = 230;
+    const dx = VIEW.width / 2 - dw / 2;
+    const dy = VIEW.height - 34;
+    ctx.fillStyle = 'rgba(8, 26, 52, 0.88)';
+    roundRect(ctx, dx - 86, dy - 7, dw + 100, 24, 12); ctx.fill();
+    ctx.strokeStyle = danger > 0.66 ? '#ff5c5c' : '#ffb35c';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, dx - 86, dy - 7, dw + 100, 24, 12); ctx.stroke();
+    ctx.font = '800 12px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = '#ffd9d0';
+    ctx.fillText('DANGER', dx - 76, dy + 9);
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    roundRect(ctx, dx, dy, dw, 9, 5); ctx.fill();
+    ctx.fillStyle = danger > 0.66 ? '#ff5c5c' : '#ffb35c';
+    roundRect(ctx, dx, dy, Math.max(9, dw * Math.min(1, danger)), 9, 5); ctx.fill();
+  }
   ctx.restore();
 }
 

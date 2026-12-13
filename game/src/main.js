@@ -13,6 +13,7 @@ import { createLure, stepDescent, stepAscent, touchingFish } from './lure.js';
 import { createFight, stepFight, chainPull, catchQuality, tensionBand } from './tension.js';
 import { createGear, gearStats, buyUpgrade, sellCreel, UPGRADES } from './shop.js';
 import { createAlbum, recordCatch } from './album.js';
+import { createOrders, progressOrders, ordersDone } from './orders.js';
 import { createInput } from './input.js';
 import { ensureAudio, toggleMute, sfx } from './audio.js';
 import { drawScene } from './render.js';
@@ -52,6 +53,7 @@ const state = {
   nightCatch: 0,
   nightValue: 0,
   log: [],
+  orders: [],
   particles: [],
   floaters: [],
   surge: { active: false, endsAt: 0, nextAt: SURGE_FIRST },
@@ -100,6 +102,7 @@ function startNight(keepProgress) {
   state.surge = { active: false, endsAt: 0, nextAt: state.time + SURGE_FIRST };
   state.nightCatch = 0;
   state.nightValue = 0;
+  state.orders = createOrders(rng, state.night);
   state.pendingNightEnd = false;
   if (!keepProgress) {
     state.night = 1;
@@ -110,6 +113,7 @@ function startNight(keepProgress) {
     state.creelValue = 0;
     state.catchCount = 0;
     state.log = [];
+    state.orders = createOrders(rng, state.night);
   }
 }
 
@@ -218,6 +222,18 @@ function landChain() {
     state.nightCatch += 1;
     state.nightValue += value;
     state.log.push({ name: fish.species.name, quality: quality.name, value });
+    const completed = progressOrders(state.orders, fish.species.id);
+    if (completed) {
+      state.coins += completed.reward;
+      state.nightValue += completed.reward;
+      total += completed.reward;
+      state.log.push({
+        name: `Order done: ${completed.speciesName} x${completed.need}`,
+        quality: 'Bonus', value: completed.reward,
+      });
+      floater(hole ? hole.x : 640, ICE_Y - 156, `ORDER DONE +${completed.reward}c`, '#ffd75c', 20);
+      sfx.coin();
+    }
     const isNew = recordCatch(state.album, fish.species, value);
     if (isNew) {
       floater(hole ? hole.x : 640, ICE_Y - 96 - i * 8, `NEW SPECIES: ${fish.species.name}!`, '#ffe98a', 19);
@@ -553,7 +569,7 @@ function stageShot(name) {
     place('pale-perch', 1020, 300, -1);
     place('violet-burbot', 300, 470);
     place('indigo-sturgeon', 812, 600, -1);
-    place('crystal-eel', 270, 618);
+    place('crystal-eel', 452, 648);
     place('teal-trout', 1060, 450, -1);
     state.lure = createLure(640);
     state.lure.x = 716;
@@ -568,6 +584,11 @@ function stageShot(name) {
       state.lure.chain.push(fish);
     }
     splash(640, ICE_Y + 4, 26, 1.1);
+    state.orders = [
+      { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 25, done: false },
+      { speciesId: 'pale-perch', speciesName: 'Pale Perch', layerName: 'Shallows', need: 2, have: 2, reward: 10, done: true },
+      { speciesId: 'indigo-sturgeon', speciesName: 'Indigo Sturgeon', layerName: 'The Deep', need: 1, have: 0, reward: 35, done: false },
+    ];
     seedLog([
       { name: 'Teal Trout', quality: 'Pristine', value: 33 },
       { name: 'Moon Char', quality: 'Perfect', value: 72 },
@@ -602,13 +623,15 @@ function stageShot(name) {
     state.timeLeft = 51;
     place('frost-minnow', 240, 286);
     place('violet-burbot', 1010, 462, -1);
-    place('crystal-eel', 300, 636);
+    place('crystal-eel', 212, 578);
     place('moon-char', 1080, 300, -1);
     state.lure = createLure(640);
     state.lure.x = 566;
     state.lure.y = 468;
     state.phase = 'ascend';
     state.fight.tension = 0.86;
+    state.fight.danger = 0.72;
+    state.fight.redTime = 0.83;
     state.fight.greenTime = 2.4;
     state.fight.totalTime = 5.1;
     for (const id of ['glacier-salmon', 'starback-catfish']) {
@@ -633,6 +656,11 @@ function stageShot(name) {
     state.lure.x = 492;
     state.lure.y = 420;
     state.phase = 'descend';
+    state.orders = [
+      { speciesId: 'aurora-koi', speciesName: 'Aurora Koi', layerName: 'Midwater', need: 1, have: 1, reward: 150, done: true },
+      { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 25, done: false },
+      { speciesId: 'glacier-salmon', speciesName: 'Elder Glacier Salmon', layerName: 'The Deep', need: 1, have: 0, reward: 60, done: false },
+    ];
     seedLog([
       { name: 'Aurora Koi', quality: 'Perfect', value: 600 },
       { name: 'Teal Trout', quality: 'Pristine', value: 33 },

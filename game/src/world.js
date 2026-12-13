@@ -19,31 +19,31 @@ export const LAYERS = [
 // `shape` drives the renderer: body length/height ratio, fin style, markings.
 export const SPECIES = [
   // --- Shallows: small, quick, cheap. Best avoided on the way down. ---
-  { id: 'frost-minnow', name: 'Frost Minnow', layer: 0, length: 46, speed: 46, value: 4, fight: 0.25, pattern: 'steady',
+  { id: 'frost-minnow', name: 'Frost Minnow', layer: 0, length: 60, speed: 46, value: 4, fight: 0.25, pattern: 'steady',
     body: '#bfe9ff', belly: '#eefaff', fin: '#7fd4f2', mark: 'stripe', markColor: '#4aa8d8' },
-  { id: 'glass-smelt', name: 'Glass Smelt', layer: 0, length: 54, speed: 58, value: 6, fight: 0.3, pattern: 'darting',
+  { id: 'glass-smelt', name: 'Glass Smelt', layer: 0, length: 70, speed: 58, value: 6, fight: 0.3, pattern: 'darting',
     body: '#d8f6ee', belly: '#ffffff', fin: '#9fe8d8', mark: 'spots', markColor: '#57c8b0' },
-  { id: 'pale-perch', name: 'Pale Perch', layer: 0, length: 68, speed: 34, value: 10, fight: 0.45, pattern: 'steady',
+  { id: 'pale-perch', name: 'Pale Perch', layer: 0, length: 114, speed: 34, value: 10, fight: 0.45, pattern: 'steady',
     body: '#ffe9b8', belly: '#fff7e0', fin: '#ffb35c', mark: 'bars', markColor: '#e08a3c' },
-  { id: 'snow-pikelet', name: 'Snow Pikelet', layer: 0, length: 83, speed: 40, value: 14, fight: 0.55, pattern: 'darting',
+  { id: 'snow-pikelet', name: 'Snow Pikelet', layer: 0, length: 108, speed: 40, value: 14, fight: 0.55, pattern: 'darting',
     body: '#cfe8d8', belly: '#f2fff6', fin: '#6fb98a', mark: 'spots', markColor: '#3f8a5f' },
   // --- Midwater: the working catch, plus the surge-only Aurora Koi. ---
-  { id: 'teal-trout', name: 'Teal Trout', layer: 1, length: 81, speed: 38, value: 22, fight: 0.7, pattern: 'pulsing',
+  { id: 'teal-trout', name: 'Teal Trout', layer: 1, length: 105, speed: 38, value: 22, fight: 0.7, pattern: 'pulsing',
     body: '#2fd4c4', belly: '#d8fff6', fin: '#ff9d5c', mark: 'spots', markColor: '#0e7a78' },
-  { id: 'violet-burbot', name: 'Violet Burbot', layer: 1, length: 95, speed: 26, value: 30, fight: 0.85, pattern: 'heavy',
+  { id: 'violet-burbot', name: 'Violet Burbot', layer: 1, length: 124, speed: 26, value: 30, fight: 0.85, pattern: 'heavy',
     body: '#9a7fe8', belly: '#e6dcff', fin: '#6a4fd0', mark: 'mottle', markColor: '#5a3fb8' },
   { id: 'moon-char', name: 'Moon Char', layer: 1, length: 88, speed: 44, value: 36, fight: 0.9, pattern: 'darting',
     body: '#f2f4ff', belly: '#ffffff', fin: '#ffb8d8', mark: 'spots', markColor: '#e87fb0' },
-  { id: 'aurora-koi', name: 'Aurora Koi', layer: 1, length: 102, speed: 52, value: 60, fight: 1.1, pattern: 'pulsing', surgeOnly: true,
+  { id: 'aurora-koi', name: 'Aurora Koi', layer: 1, length: 138, speed: 52, value: 60, fight: 1.1, pattern: 'pulsing', surgeOnly: true,
     body: '#5cf2b8', belly: '#fff2c8', fin: '#c86bff', mark: 'aurora', markColor: '#ff7fd4' },
   // --- The Deep: slow giants. Getting down here is the whole game. ---
-  { id: 'indigo-sturgeon', name: 'Indigo Sturgeon', layer: 2, length: 127, speed: 22, value: 70, fight: 1.35, pattern: 'heavy',
+  { id: 'indigo-sturgeon', name: 'Indigo Sturgeon', layer: 2, length: 165, speed: 22, value: 70, fight: 1.35, pattern: 'heavy',
     body: '#5a6fe8', belly: '#c8d2ff', fin: '#3c4cb8', mark: 'plates', markColor: '#2c3a96' },
-  { id: 'crystal-eel', name: 'Crystal Eel', layer: 2, length: 117, speed: 48, value: 64, fight: 1.15, pattern: 'darting', eel: true,
+  { id: 'crystal-eel', name: 'Crystal Eel', layer: 2, length: 152, speed: 48, value: 64, fight: 1.15, pattern: 'darting', eel: true,
     body: '#a8ecff', belly: '#eaffff', fin: '#5cc8f2', mark: 'glow', markColor: '#38e8ff' },
-  { id: 'starback-catfish', name: 'Starback Catfish', layer: 2, length: 120, speed: 24, value: 84, fight: 1.5, pattern: 'pulsing', whiskers: true,
+  { id: 'starback-catfish', name: 'Starback Catfish', layer: 2, length: 156, speed: 24, value: 84, fight: 1.5, pattern: 'pulsing', whiskers: true,
     body: '#7a5fd0', belly: '#d8ccff', fin: '#54389e', mark: 'stars', markColor: '#ffe98a' },
-  { id: 'glacier-salmon', name: 'Elder Glacier Salmon', layer: 2, length: 142, speed: 30, value: 120, fight: 1.7, pattern: 'heavy',
+  { id: 'glacier-salmon', name: 'Elder Glacier Salmon', layer: 2, length: 185, speed: 30, value: 120, fight: 1.7, pattern: 'heavy',
     body: '#ff9d8a', belly: '#ffe8dc', fin: '#e85f6b', mark: 'stripe', markColor: '#c83c50' },
 ];
 
@@ -86,7 +86,7 @@ export function spawnFish(rng, species, x) {
 
 // Keep a living population: shallow fish are plentiful, deep fish are rare
 // enough that a sonar reveal down there feels like a prize.
-export const POPULATION = [7, 5, 4];
+export const POPULATION = [8, 6, 5];
 
 export function stockLake(rng) {
   const fish = [];

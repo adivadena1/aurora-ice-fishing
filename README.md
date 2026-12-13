@@ -1,8 +1,4 @@
-# Aurora Ice Fishing
-
-[![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
-[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/adivadena1/aurora-ice-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
-[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/adivadena1/aurora-ice-fishing/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+# Aurora Ice Fishing — 12 species, 3 depth layers, 3 nightly market orders, tension-chain hauls
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/adivadena1/aurora-ice-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
@@ -41,6 +37,11 @@ Each night lasts **2 minutes**:
 5. **Sell** — `E` opens the night market: sell the creel and buy gear
    that changes the next run (longer line, wider green zone, deeper
    sonar, warm lamp, a fourth hole). `L` shows the species album.
+6. **Orders** — the market posts **3 orders a night, one per depth
+   layer** (bottom-left board): land that species and the bonus
+   (half the order's base value again, +10% per night) pays on the
+   spot. Sonar stops being only about value — sometimes the cheap
+   shallow fish is the one the market is begging for.
 
 When the **aurora surges**, the sky flares and Aurora Koi rise in
 midwater for a few seconds at x5 value. Drop everything.
@@ -64,7 +65,8 @@ midwater for a few seconds at x5 value. Drop everything.
 
 ## The lake
 
-Three depth layers (Shallows, Midwater, The Deep) and twelve original
+Three depth layers (Shallows, Midwater, The Deep), 3 market orders a
+night, 5 gear lines with 13 levels between them, and twelve original
 species, each with its own pull rhythm in the tension fight — darting,
 pulsing, heavy, steady — so every catch has to be read, not mashed.
 All art is drawn in code on one canvas; all sound is synthesized with

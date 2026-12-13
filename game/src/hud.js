@@ -68,7 +68,7 @@ function drawWalletBlock(ctx, state) {
   // Album progress is always on screen, not only behind the L overlay.
   const progress = albumProgress(state.album);
   ctx.fillStyle = '#8affc8';
-  ctx.fillText(`Album: ${progress.found}/${progress.total} species · L`, VIEW.width - 28, 100);
+  ctx.fillText(`Album: ${progress.found}/${progress.total} species · L album`, VIEW.width - 28, 100);
   ctx.textAlign = 'left';
 }
 

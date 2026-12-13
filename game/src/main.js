@@ -535,6 +535,11 @@ function stageShot(name) {
     state.nightValue = nightValue;
     state.catchCount = catchCount;
     state.nightCatch = catchCount;
+    // The staged log entries are real landings, so the album shows them.
+    for (const e of entries) {
+      const species = SPECIES.find((s) => s.name === e.name);
+      if (species) recordCatch(state.album, species, e.value);
+    }
   };
 
   if (name === 'cover') {

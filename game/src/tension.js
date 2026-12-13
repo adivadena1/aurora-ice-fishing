@@ -48,6 +48,10 @@ export function createFight() {
     greenTime: 0,
     totalTime: 0,
     peakTension: 0,
+    // 0..1 progress toward losing the chain (snap or slip, whichever is
+    // closer). The HUD reads this to flash its warning before the line
+    // actually goes, so a loss never feels unannounced.
+    danger: 0,
   };
 }
 
@@ -78,6 +82,10 @@ export function stepFight(fight, dt, reeling, pull, greenBonus) {
   } else {
     fight.slackTime = Math.max(0, fight.slackTime - dt * 2);
   }
+  fight.danger = Math.max(
+    fight.redTime / TENSION.snapAfter,
+    fight.slackTime / TENSION.slipAfter,
+  );
   return null;
 }
 

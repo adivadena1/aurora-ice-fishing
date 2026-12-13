@@ -717,10 +717,21 @@ function drawTensionArc(ctx, state) {
 
   const band = tensionBand(state.fight.tension, gearStats(state.gear).greenBonus);
   const label = band === 'red' ? 'LINE SNAPPING!' : band === 'slack' ? 'TOO SLACK!' : band === 'green' ? 'IN THE GREEN' : band === 'hot' ? 'EASE OFF…' : 'REEL!';
+  const labelColor = band === 'red' || band === 'slack' ? '#ff8a7a' : band === 'green' ? '#8affc8' : '#ffe9b8';
   ctx.font = '800 15px "Trebuchet MS", sans-serif';
+  // Pill above the arc, clear of the fisher and the needle, on a dark
+  // backing so the band label never fights the aurora behind it.
+  const labelW = ctx.measureText(label).width + 28;
+  const labelY = cy - radius - 30;
+  ctx.fillStyle = 'rgba(8, 26, 52, 0.82)';
+  roundRect(ctx, cx - labelW / 2, labelY, labelW, 26, 13);
+  ctx.fill();
+  ctx.strokeStyle = labelColor;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.fillStyle = band === 'red' || band === 'slack' ? '#ff8a7a' : band === 'green' ? '#8affc8' : '#ffe9b8';
-  ctx.fillText(label, cx, cy - radius + 38);
+  ctx.fillStyle = labelColor;
+  ctx.fillText(label, cx, labelY + 18);
   ctx.textAlign = 'left';
   ctx.restore();
 }

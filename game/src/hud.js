@@ -54,7 +54,7 @@ function drawTitleBlock(ctx, state) {
 }
 
 function drawWalletBlock(ctx, state) {
-  panel(ctx, VIEW.width - 314, 12, 300, 76, 0.66);
+  panel(ctx, VIEW.width - 314, 12, 300, 96, 0.66);
   ctx.textAlign = 'right';
   ctx.font = `800 24px ${FONT}`;
   ctx.fillStyle = '#ffd75c';
@@ -65,6 +65,10 @@ function drawWalletBlock(ctx, state) {
   ctx.font = `600 13px ${FONT}`;
   ctx.fillStyle = '#9fe8ff';
   ctx.fillText(`in creel: ${state.creelValue}c unsold`, VIEW.width - 28, 82);
+  // Album progress is always on screen, not only behind the L overlay.
+  const progress = albumProgress(state.album);
+  ctx.fillStyle = '#8affc8';
+  ctx.fillText(`Album: ${progress.found}/${progress.total} species · L`, VIEW.width - 28, 100);
   ctx.textAlign = 'left';
 }
 

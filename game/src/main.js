@@ -585,7 +585,7 @@ function stageShot(name) {
     }
     splash(640, ICE_Y + 4, 26, 1.1);
     state.orders = [
-      { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 25, done: false },
+      { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 20, done: false },
       { speciesId: 'pale-perch', speciesName: 'Pale Perch', layerName: 'Shallows', need: 2, have: 2, reward: 10, done: true },
       { speciesId: 'indigo-sturgeon', speciesName: 'Indigo Sturgeon', layerName: 'The Deep', need: 1, have: 0, reward: 35, done: false },
     ];
@@ -660,7 +660,7 @@ function stageShot(name) {
     // exactly what createOrders can deal.
     state.orders = [
       { speciesId: 'pale-perch', speciesName: 'Pale Perch', layerName: 'Shallows', need: 2, have: 2, reward: 10, done: true },
-      { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 25, done: false },
+      { speciesId: 'teal-trout', speciesName: 'Teal Trout', layerName: 'Midwater', need: 2, have: 1, reward: 20, done: false },
       { speciesId: 'glacier-salmon', speciesName: 'Elder Glacier Salmon', layerName: 'The Deep', need: 1, have: 0, reward: 60, done: false },
     ];
     seedLog([

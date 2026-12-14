@@ -715,9 +715,13 @@ function drawHoles(ctx, state) {
     .sort((a, b) => (b === state.selectedHole) - (a === state.selectedHole));
   for (const i of priority) {
     const p = plates[i];
-    for (const dy of [0, 30, -44, 58, -72]) {
+    // Separations reach 60px: a 3-line plate is 56px tall, so dy 30/-44
+    // alone cannot clear it. The +-60 rows may dip over the water or
+    // toward the banner, but only in the worst case (close holes with
+    // tall plates) — readable numbers beat a tidy row there.
+    for (const dy of [0, 30, -44, 60, -60]) {
       const y = ICE_Y - 34 - p.plateH + dy;
-      if (y < 54 || y + p.plateH > ICE_Y - 2) continue;
+      if (y < 30 || y + p.plateH > ICE_Y + 40) continue;
       const clash = placed.some((q) =>
         Math.abs(p.plateX - q.plateX) < (p.plateW + q.plateW) / 2 + 4 &&
         y < q.plateY + q.plateH + 4 && q.plateY < y + p.plateH + 4);
@@ -787,22 +791,8 @@ function drawHoles(ctx, state) {
     // Decision plate: crack state, collapse risk on a typical 2-fish
     // haul, hot-hole streak, and the sonar value waiting below. Big
     // enough to read at thumbnail size — stay or move, priced.
-    const riskPct = Math.round(crackRisk(hole, 2) * 100);
-    const streakPct = Math.round(streakBonus(hole.streak || 0) * 100);
-    const below = sonarHoleValue(hole, state.fish, state.time);
-    const lines = [`CRACK ${Math.round(hole.crack * 100)}%  RISK(2) ${riskPct}%`];
-    if (streakPct > 0) lines.push(`STREAK +${streakPct}%`);
-    if (below > 0) lines.push(`SONAR ~${below}c BELOW`);
+    const { lines, plateW, plateH, plateX, plateY, riskPct } = plates[i];
     ctx.font = '800 13px "Trebuchet MS", sans-serif';
-    const plateW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 18;
-    const plateH = lines.length * 16 + 8;
-    // Stagger alternate holes one row up: plates never cover a
-    // neighbour's numbers, even at the 96px minimum drill spacing.
-    const plateY = ICE_Y - 34 - plateH - (i % 2 === 1 ? 44 : 0);
-    // The selected hole's plate steps aside so the tension arc and the
-    // angler never cover the numbers the decision depends on.
-    const plateX = Math.max(plateW / 2 + 6, Math.min(VIEW.width - plateW / 2 - 6,
-      selected ? hole.x + 172 : hole.x));
     ctx.fillStyle = selected ? 'rgba(10, 32, 54, 0.88)' : 'rgba(10, 32, 54, 0.62)';
     ctx.strokeStyle = riskPct >= 25 ? '#ff8a7a' : selected ? '#ffd75c' : 'rgba(160,220,255,0.55)';
     ctx.lineWidth = selected ? 2 : 1.2;

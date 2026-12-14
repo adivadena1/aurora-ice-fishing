@@ -698,16 +698,23 @@ function drawHoles(ctx, state) {
     const riskPct = Math.round(crackRisk(hole, 2) * 100);
     const streakPct = Math.round(streakBonus(hole.streak || 0) * 100);
     const below = sonarHoleValue(hole, state.fish, state.time);
-    // RISK(2): collapse risk priced on a typical 2-fish haul.
+    // RISK(2): collapse risk priced on a typical 2-fish haul. At most
+    // two lines (streak and sonar share the second) so three plate
+    // rows fit the sky band even in the worst case: 4 holes 96px
+    // apart, selected shifted +172, every plate full height.
     const lines = [`CRACK ${Math.round(hole.crack * 100)}%  RISK(2) ${riskPct}%`];
-    if (streakPct > 0) lines.push(`STREAK +${streakPct}%`);
-    if (below > 0) lines.push(`SONAR ~${below}c BELOW`);
+    const extras = [];
+    if (streakPct > 0) extras.push(`STREAK +${streakPct}%`);
+    if (below > 0) extras.push(`SONAR ~${below}c`);
+    if (extras.length) lines.push(extras.join(' · '));
     const plateW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 18;
-    const plateH = lines.length * 16 + 8;
-    // The selected hole's plate steps aside so the tension arc and the
-    // angler never cover the numbers the decision depends on.
+    const plateH = lines.length * 15 + 8;
+    // The selected hole's plate steps aside (toward the emptier half
+    // of the lake) so the tension arc and the angler never cover the
+    // numbers the decision depends on.
+    const shift = selected ? (hole.x >= VIEW.width / 2 ? -200 : 200) : 0;
     const plateX = Math.max(plateW / 2 + 6, Math.min(VIEW.width - plateW / 2 - 6,
-      selected ? hole.x + 172 : hole.x));
+      hole.x + shift));
     return { lines, plateW, plateH, plateX, plateY: ICE_Y - 34 - plateH, riskPct };
   });
   const placed = [];
@@ -715,13 +722,12 @@ function drawHoles(ctx, state) {
     .sort((a, b) => (b === state.selectedHole) - (a === state.selectedHole));
   for (const i of priority) {
     const p = plates[i];
-    // Separations reach 60px: a 3-line plate is 56px tall, so dy 30/-44
-    // alone cannot clear it. The +-60 rows may dip over the water or
-    // toward the banner, but only in the worst case (close holes with
-    // tall plates) — readable numbers beat a tidy row there.
-    for (const dy of [0, 30, -44, 60, -60]) {
-      const y = ICE_Y - 34 - p.plateH + dy;
-      if (y < 30 || y + p.plateH > ICE_Y + 40) continue;
+    // Three rows fit the band: tops 44/86/128, tallest plate 38px,
+    // bottom edge 166 < ICE_Y-14, top edge clear of the HUD banner.
+    // A clash triangle (selected +172 vs neighbours 96px apart) gets
+    // three distinct rows; the fourth hole reuses a free one.
+    for (const y of [128, 86, 44]) {
+      if (y + p.plateH > ICE_Y - 14) continue;
       const clash = placed.some((q) =>
         Math.abs(p.plateX - q.plateX) < (p.plateW + q.plateW) / 2 + 4 &&
         y < q.plateY + q.plateH + 4 && q.plateY < y + p.plateH + 4);
@@ -803,7 +809,7 @@ function drawHoles(ctx, state) {
       ctx.fillStyle = li === 0
         ? (riskPct >= 25 ? '#ffab9a' : riskPct > 0 ? '#ffd75c' : '#bfe9ff')
         : line.startsWith('STREAK') ? '#ffb35c' : '#8affc8';
-      ctx.fillText(line, plateX, plateY + 17 + li * 16);
+      ctx.fillText(line, plateX, plateY + 16 + li * 15);
     });
     ctx.textAlign = 'left';
   }

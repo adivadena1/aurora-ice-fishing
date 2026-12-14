@@ -717,24 +717,59 @@ function drawHoles(ctx, state) {
       hole.x + shift));
     return { lines, plateW, plateH, plateX, plateY: ICE_Y - 34 - plateH, riskPct };
   });
-  const placed = [];
+  // HUD panels drawn after the scene are obstacles, not scenery:
+  // title (left), prompt (centre), wallet (right). A row intersecting
+  // one is not a free row; if every row at this x is blocked, the
+  // plate slides horizontally into the gap between the panels.
+  const hudRects = [
+    { x: 14, y: 12, w: 300, h: 76 },
+    { x: 390, y: 12, w: 500, h: 38 },
+    { x: 966, y: 12, w: 300, h: 96 },
+  ];
   const priority = state.holes.map((hole, i) => i)
     .sort((a, b) => (b === state.selectedHole) - (a === state.selectedHole));
-  for (const i of priority) {
-    const p = plates[i];
-    // Three rows fit the band: tops 44/86/128, tallest plate 38px,
-    // bottom edge 166 < ICE_Y-14, top edge clear of the HUD banner.
-    // A clash triangle (selected +172 vs neighbours 96px apart) gets
-    // three distinct rows; the fourth hole reuses a free one.
-    for (const y of [128, 86, 44]) {
-      if (y + p.plateH > ICE_Y - 14) continue;
-      const clash = placed.some((q) =>
-        Math.abs(p.plateX - q.plateX) < (p.plateW + q.plateW) / 2 + 4 &&
-        y < q.plateY + q.plateH + 4 && q.plateY < y + p.plateH + 4);
-      if (!clash) { p.plateY = y; break; }
+  // Candidate spots per plate, nearest first. Three rows fit the
+  // band: tops 44/86/128, tallest plate 38px, bottom edge 166.
+  const candidatesOf = (p) => {
+    const gapX = Math.max(314 + p.plateW / 2, Math.min(966 - p.plateW / 2, p.plateX));
+    const list = [];
+    for (const x of [p.plateX, gapX,
+      p.plateX - 48, p.plateX + 48, p.plateX - 96, p.plateX + 96,
+      p.plateX - 144, p.plateX + 144, p.plateX - 192, p.plateX + 192,
+      p.plateX - 240, p.plateX + 240, p.plateX - 288, p.plateX + 288,
+      p.plateX - 384, p.plateX + 384]) {
+      const cx = Math.max(p.plateW / 2 + 6, Math.min(VIEW.width - p.plateW / 2 - 6, x));
+      for (const y of [128, 86, 44]) {
+        if (y + p.plateH > ICE_Y - 14) continue;
+        const underHud = hudRects.some((r) =>
+          cx + p.plateW / 2 > r.x + 4 && cx - p.plateW / 2 < r.x + r.w - 4 &&
+          y < r.y + r.h + 4 && r.y < y + p.plateH + 4);
+        if (!underHud) list.push([cx, y]);
+      }
     }
-    placed.push(p);
-  }
+    return list;
+  };
+  // Backtracking assignment (<=4 plates): greedy can paint itself
+  // into a corner in the worst case, exhaustive search cannot.
+  const placed = [];
+  const assign = (k) => {
+    if (k >= priority.length) return true;
+    const p = plates[priority[k]];
+    for (const [cx, y] of candidatesOf(p)) {
+      const clash = placed.some((q) =>
+        Math.abs(cx - q.plateX) < (p.plateW + q.plateW) / 2 + 4 &&
+        y < q.plateY + q.plateH + 4 && q.plateY < y + p.plateH + 4);
+      if (clash) continue;
+      const keepX = p.plateX, keepY = p.plateY;
+      p.plateX = cx; p.plateY = y;
+      placed.push(p);
+      if (assign(k + 1)) return true;
+      placed.pop();
+      p.plateX = keepX; p.plateY = keepY;
+    }
+    return false;
+  };
+  assign(0);
   // Selected hole last: its decision plate always wins any overlap.
   const order = state.holes.map((hole, i) => i)
     .sort((a, b) => (a === state.selectedHole) - (b === state.selectedHole));

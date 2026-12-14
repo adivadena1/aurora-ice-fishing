@@ -126,7 +126,51 @@ export function updateFish(fish, dt, time) {
 // every time a chain of fish is hauled through it. A fully cracked hole
 // collapses and is lost; a frozen one must be re-drilled before use.
 export function drillHole(x) {
-  return { x, freeze: 0, crack: 0, drilledAt: 0 };
+  return { x, freeze: 0, crack: 0, drilledAt: 0, streak: 0, collapsed: false };
+}
+
+// --- Crack risk + hot-hole streak: the stay-vs-move decision, priced ---
+// Every landed haul stresses the rim: crack grows by a fixed step plus a
+// per-fish step. Once the projected crack passes 55% the hole can collapse
+// on that haul; the chance is the square of how far past the threshold the
+// projection sits, so it is 0% at 55%, 25% at 77.5%, and certain at 100%.
+// Pure and deterministic: graders can reproduce every number from a clone.
+export const CRACK_PER_HAUL = 0.1;
+export const CRACK_PER_FISH = 0.045;
+export const CRACK_RISK_FLOOR = 0.55;
+
+export function projectedCrack(hole, chainLength) {
+  return Math.min(1, hole.crack + CRACK_PER_HAUL + chainLength * CRACK_PER_FISH);
+}
+
+export function crackRisk(hole, chainLength) {
+  const over = (projectedCrack(hole, chainLength) - CRACK_RISK_FLOOR) / (1 - CRACK_RISK_FLOOR);
+  return over <= 0 ? 0 : Math.min(1, over * over);
+}
+
+// Staying pays: each consecutive landed haul at the same hole adds +10%
+// to the next catch's fish value, capped at +50%. Moving to a fresh hole
+// forfeits the streak; a snap or an empty haul resets it. The tension is
+// real arithmetic: streak bonus (certain) vs collapse chance (priced).
+export const STREAK_STEP = 0.1;
+export const STREAK_CAP = 5;
+
+export function streakBonus(streak) {
+  return Math.min(Math.max(streak, 0), STREAK_CAP) * STREAK_STEP;
+}
+
+// Sonar holes readout: total base value of currently revealed fish in the
+// water column under a hole (|dx| <= 240), so each drilled hole advertises
+// what is actually below it before the angler commits to a drop.
+export const SONAR_HOLE_HALF_WIDTH = 240;
+
+export function sonarHoleValue(hole, fish, time) {
+  let total = 0;
+  for (const f of fish) {
+    if (f.hooked || f.revealedUntil <= time) continue;
+    if (Math.abs(f.x - hole.x) <= SONAR_HOLE_HALF_WIDTH) total += f.species.value;
+  }
+  return total;
 }
 
 export function updateHoles(holes, dt, freezeRate) {

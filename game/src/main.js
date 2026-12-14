@@ -6,7 +6,7 @@
 import {
   VIEW, ICE_Y, WATER_TOP, SPECIES, speciesById, makeRng, stockLake,
   spawnFish, updateFish, drillHole, updateHoles, holeUsable, nearestHole,
-  POPULATION,
+  POPULATION, projectedCrack, crackRisk, streakBonus,
 } from './world.js';
 import { createSonar, fireSonar, stepSonar } from './sonar.js';
 import { createLure, stepDescent, stepAscent, touchingFish } from './lure.js';
@@ -208,14 +208,20 @@ function landChain() {
   sfx.burst();
   if (hole) {
     splash(hole.x, ICE_Y + 4, 34, 1.25);
-    hole.crack = Math.min(1, hole.crack + 0.1 + chain.length * 0.045);
+    // Price the risk before the rim takes the strain, then roll it:
+    // a collapse is decided by the published crackRisk curve, not vibes.
+    const risk = crackRisk(hole, chain.length);
+    hole.crack = projectedCrack(hole, chain.length);
     hole.freeze = Math.max(0, hole.freeze - 0.25);
+    if (risk > 0 && rng() < risk) hole.collapsed = true;
   }
   let total = 0;
+  let fishTotal = 0;
   chain.forEach((fish, i) => {
     const surgeBonus = fish.species.surgeOnly ? 5 : 1;
     const value = Math.round(fish.species.value * quality.multiplier * surgeBonus);
     total += value;
+    fishTotal += value;
     state.creel.push({ speciesId: fish.species.id, quality: quality.name, value });
     state.creelValue += value;
     state.catchCount += 1;
@@ -251,7 +257,20 @@ function landChain() {
     state.fish = state.fish.filter((f) => f !== fish);
   });
   if (chain.length > 0 && hole) {
+    // Hot-hole streak: the bonus the angler banked by staying, paid on
+    // the fish value only (orders already paid their own reward above).
+    const bonus = Math.round(fishTotal * streakBonus(hole.streak));
+    if (bonus > 0) {
+      total += bonus;
+      state.creelValue += bonus;
+      state.nightValue += bonus;
+      state.log.push({ name: `Hot hole streak x${hole.streak}`, quality: 'Bonus', value: bonus });
+      floater(hole.x, ICE_Y - 104, `STREAK +${bonus}c`, '#ffb35c', 18);
+    }
+    hole.streak += 1;
     floater(hole.x, ICE_Y - 128, `${quality.name} catch  +${total}c`, quality.name === 'Perfect' ? '#ffe98a' : '#8affc8', 21);
+  } else if (hole) {
+    hole.streak = 0;
   }
   state.lure = null;
 }
@@ -264,7 +283,7 @@ function snapLine() {
   for (const fish of state.lure.chain) releaseFish(fish, true);
   state.lure = null;
   state.phase = 'sonar';
-  if (hole) hole.crack = Math.min(1, hole.crack + 0.08);
+  if (hole) { hole.crack = Math.min(1, hole.crack + 0.08); hole.streak = 0; }
   afterHaul();
 }
 
@@ -280,9 +299,11 @@ function slipFish() {
 function afterHaul() {
   // A fully cracked hole collapses once the haul is done.
   const hole = selectedHole();
-  if (hole && hole.crack >= 1) {
+  if (hole && (hole.crack >= 1 || hole.collapsed)) {
     splash(hole.x, ICE_Y + 6, 30, 1);
-    say('The cracked hole collapsed! Drill a fresh one.', 3.2);
+    say(hole.collapsed && hole.crack < 1
+      ? 'The crack gave way — that hole collapsed! Drill a fresh one.'
+      : 'The cracked hole collapsed! Drill a fresh one.', 3.2);
     state.holes.splice(state.selectedHole, 1);
     state.selectedHole = Math.max(0, state.holes.length - 1);
   }
@@ -560,7 +581,8 @@ function stageShot(name) {
 
   if (name === 'cover') {
     state.holes = [drillHole(400), drillHole(640), drillHole(900)];
-    state.holes[1].crack = 0.34;
+    state.holes[1].crack = 0.52;
+    state.holes[1].streak = 3;
     state.holes[0].freeze = 0.3;
     state.selectedHole = 1;
     state.surge.active = true;
@@ -619,6 +641,7 @@ function stageShot(name) {
   } else if (name === 'tension') {
     state.holes = [drillHole(420), drillHole(640), drillHole(900)];
     state.holes[1].crack = 0.62;
+    state.holes[1].streak = 2;
     state.selectedHole = 1;
     state.timeLeft = 51;
     place('frost-minnow', 240, 286);

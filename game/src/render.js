@@ -3,7 +3,7 @@
 // twelve hand-drawn species, the line, the chain, and the great tension
 // arc that rings the hole while a catch is being hauled up.
 
-import { VIEW, ICE_Y, WATER_TOP, LAYERS } from './world.js';
+import { VIEW, ICE_Y, WATER_TOP, LAYERS, crackRisk, streakBonus, sonarHoleValue } from './world.js';
 import { greenZone, TENSION, tensionBand } from './tension.js';
 import { chainPositions } from './lure.js';
 import { sonarRadius } from './sonar.js';
@@ -688,7 +688,11 @@ function drawLantern(ctx, x, y, t) {
 }
 
 function drawHoles(ctx, state) {
-  state.holes.forEach((hole, i) => {
+  // Selected hole last: its decision plate always wins any overlap.
+  const order = state.holes.map((hole, i) => i)
+    .sort((a, b) => (a === state.selectedHole) - (b === state.selectedHole));
+  for (const i of order) {
+    const hole = state.holes[i];
     const selected = i === state.selectedHole;
     // Radiating cracks grow with use — the warning before collapse.
     if (hole.crack > 0.08) {
@@ -743,8 +747,37 @@ function drawHoles(ctx, state) {
       ctx.fillStyle = '#ffb35c';
       ctx.fillText('ICE CRACKING!', hole.x, ICE_Y - 20);
     }
+    // Decision plate: crack state, collapse risk on a typical 2-fish
+    // haul, hot-hole streak, and the sonar value waiting below. Big
+    // enough to read at thumbnail size — stay or move, priced.
+    const riskPct = Math.round(crackRisk(hole, 2) * 100);
+    const streakPct = Math.round(streakBonus(hole.streak || 0) * 100);
+    const below = sonarHoleValue(hole, state.fish, state.time);
+    const lines = [`CRACK ${Math.round(hole.crack * 100)}%  RISK ${riskPct}%`];
+    if (streakPct > 0) lines.push(`STREAK +${streakPct}%`);
+    if (below > 0) lines.push(`SONAR ~${below}c BELOW`);
+    ctx.font = '800 13px "Trebuchet MS", sans-serif';
+    const plateW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 18;
+    const plateH = lines.length * 16 + 8;
+    const plateY = ICE_Y - 34 - plateH;
+    // The selected hole's plate steps aside so the tension arc and the
+    // angler never cover the numbers the decision depends on.
+    const plateX = Math.max(plateW / 2 + 6, Math.min(VIEW.width - plateW / 2 - 6,
+      selected ? hole.x + 172 : hole.x));
+    ctx.fillStyle = selected ? 'rgba(10, 32, 54, 0.88)' : 'rgba(10, 32, 54, 0.62)';
+    ctx.strokeStyle = riskPct >= 25 ? '#ff8a7a' : selected ? '#ffd75c' : 'rgba(160,220,255,0.55)';
+    ctx.lineWidth = selected ? 2 : 1.2;
+    ctx.beginPath();
+    ctx.roundRect(plateX - plateW / 2, plateY, plateW, plateH, 7);
+    ctx.fill(); ctx.stroke();
+    lines.forEach((line, li) => {
+      ctx.fillStyle = li === 0
+        ? (riskPct >= 25 ? '#ffab9a' : riskPct > 0 ? '#ffd75c' : '#bfe9ff')
+        : line.startsWith('STREAK') ? '#ffb35c' : '#8affc8';
+      ctx.fillText(line, plateX, plateY + 17 + li * 16);
+    });
     ctx.textAlign = 'left';
-  });
+  }
 }
 
 // The angler sits by the selected hole, rod bent by the fight.

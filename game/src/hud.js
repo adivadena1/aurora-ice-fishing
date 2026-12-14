@@ -323,7 +323,7 @@ function drawAlbumPanel(ctx, state) {
 }
 
 function drawHelpPanel(ctx, state) {
-  const x = 290, y = 140, w = 700, h = 500;
+  const x = 290, y = 104, w = 700, h = 548;
   panel(ctx, x, y, w, h, 0.94);
   ctx.font = `800 28px ${FONT}`;
   ctx.fillStyle = '#ffe9b8';
@@ -331,8 +331,12 @@ function drawHelpPanel(ctx, state) {
   const lines = [
     ['1 · READ', 'Q fires sonar from your hole: species, layer and value'],
     ['', 'light up for a few seconds. Pick your water before you commit.'],
-    ['2 · DRILL', 'Click the ice (or B) to drill up to 3 holes. Holes freeze'],
-    ['', 'shut and crack with every haul — a cracked hole collapses.'],
+    ['2 · DRILL', 'Click the ice (or B) to drill up to 3 holes. Each hole'],
+    ['', 'plate prices it: CRACK %, collapse RISK on the next haul,'],
+    ['', 'STREAK bonus, and SONAR value waiting below.'],
+    ['STAY/MOVE', 'Consecutive catches at one hole pay +10% each (max +50%),'],
+    ['', 'but crack grows every haul and past 55% the hole can'],
+    ['', 'collapse mid-streak. Stay for the bonus, or move safe.'],
     ['3 · DIVE', 'SPACE drops the lure. Steer A/D or mouse past the small'],
     ['', 'fish — touching one hooks it and ends the dive. Go deep!'],
     ['4 · HAUL', 'SPACE again (or hook a fish) to rise. Brush fish to add'],
@@ -346,7 +350,7 @@ function drawHelpPanel(ctx, state) {
     ['SURGE', 'When the aurora flares, Aurora Koi rise in midwater'],
     ['', 'for a few seconds at x5 value. Drop everything.'],
   ];
-  let ly = y + 92;
+  let ly = y + 84;
   for (const [head, text] of lines) {
     ctx.font = `800 15px ${FONT}`;
     ctx.fillStyle = '#8affc8';
@@ -354,7 +358,7 @@ function drawHelpPanel(ctx, state) {
     ctx.font = `600 15.5px ${FONT}`;
     ctx.fillStyle = '#eafcff';
     ctx.fillText(text, x + 128, ly);
-    ly += 27;
+    ly += 21;
   }
   ctx.font = `700 14px ${FONT}`;
   ctx.fillStyle = '#ffd75c';

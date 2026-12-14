@@ -1,4 +1,4 @@
-# Aurora Ice Fishing — 12 species, 3 depth layers, 3 nightly market orders, tension-chain hauls
+# Aurora Ice Fishing — 12 species, 3 depth layers, 3 market orders, crack-risk streaks, sonar holes
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/adivadena1/aurora-ice-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
@@ -24,7 +24,9 @@ Each night lasts **2 minutes**:
    you commit.
 2. **Drill** — click the ice (or `B`) to drill up to 3 holes. Holes
    freeze shut over time and crack a little with every haul; a fully
-   cracked hole collapses and is lost.
+   cracked hole collapses and is lost. Every hole wears a decision
+   plate: **CRACK %**, the **collapse RISK** on your next haul, your
+   **STREAK** bonus, and the **SONAR value waiting below** it.
 3. **Dive** — `SPACE` drops the lure. Steer with `A`/`D` or the mouse
    past the small fish: touching one hooks it and ends the dive. The
    deep layer holds the giants.
@@ -47,6 +49,18 @@ Each night lasts **2 minutes**:
 
 When the **aurora surges**, the sky flares and Aurora Koi rise in
 midwater for a few seconds at x5 value. Drop everything.
+
+### Stay or move: crack risk vs hot-hole streak
+
+Consecutive landed catches at the same hole build a **streak**:
++10% fish value per streak step, capped at +50%. But every haul
+stresses the rim (+10% crack, +4.5% per fish in the chain), and once
+the projected crack passes 55% the hole can **collapse on that haul**
+— chance is the square of the overshoot: 0% at 55% projected crack,
+25% at 77.5%, certain at 100%. The plate above each hole prices both
+sides live, and sonar reveals the total value waiting under each hole,
+so staying for the bonus or moving to fresh ice is arithmetic, not
+vibes. A snap or an empty haul resets the streak.
 
 ### Controls
 

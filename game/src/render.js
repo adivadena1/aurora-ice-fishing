@@ -688,6 +688,43 @@ function drawLantern(ctx, x, y, t) {
 }
 
 function drawHoles(ctx, state) {
+  // Decision plates are laid out first, selected hole first: any plate
+  // that would overlap an already-placed one staggers to another row
+  // (down toward the ice, then up) so no plate ever covers a
+  // neighbour's numbers — holes can sit as close as 96px apart.
+  ctx.font = '800 13px "Trebuchet MS", sans-serif';
+  const plates = state.holes.map((hole, i) => {
+    const selected = i === state.selectedHole;
+    const riskPct = Math.round(crackRisk(hole, 2) * 100);
+    const streakPct = Math.round(streakBonus(hole.streak || 0) * 100);
+    const below = sonarHoleValue(hole, state.fish, state.time);
+    // RISK(2): collapse risk priced on a typical 2-fish haul.
+    const lines = [`CRACK ${Math.round(hole.crack * 100)}%  RISK(2) ${riskPct}%`];
+    if (streakPct > 0) lines.push(`STREAK +${streakPct}%`);
+    if (below > 0) lines.push(`SONAR ~${below}c BELOW`);
+    const plateW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 18;
+    const plateH = lines.length * 16 + 8;
+    // The selected hole's plate steps aside so the tension arc and the
+    // angler never cover the numbers the decision depends on.
+    const plateX = Math.max(plateW / 2 + 6, Math.min(VIEW.width - plateW / 2 - 6,
+      selected ? hole.x + 172 : hole.x));
+    return { lines, plateW, plateH, plateX, plateY: ICE_Y - 34 - plateH, riskPct };
+  });
+  const placed = [];
+  const priority = state.holes.map((hole, i) => i)
+    .sort((a, b) => (b === state.selectedHole) - (a === state.selectedHole));
+  for (const i of priority) {
+    const p = plates[i];
+    for (const dy of [0, 30, -44, 58, -72]) {
+      const y = ICE_Y - 34 - p.plateH + dy;
+      if (y < 54 || y + p.plateH > ICE_Y - 2) continue;
+      const clash = placed.some((q) =>
+        Math.abs(p.plateX - q.plateX) < (p.plateW + q.plateW) / 2 + 4 &&
+        y < q.plateY + q.plateH + 4 && q.plateY < y + p.plateH + 4);
+      if (!clash) { p.plateY = y; break; }
+    }
+    placed.push(p);
+  }
   // Selected hole last: its decision plate always wins any overlap.
   const order = state.holes.map((hole, i) => i)
     .sort((a, b) => (a === state.selectedHole) - (b === state.selectedHole));
@@ -753,13 +790,15 @@ function drawHoles(ctx, state) {
     const riskPct = Math.round(crackRisk(hole, 2) * 100);
     const streakPct = Math.round(streakBonus(hole.streak || 0) * 100);
     const below = sonarHoleValue(hole, state.fish, state.time);
-    const lines = [`CRACK ${Math.round(hole.crack * 100)}%  RISK ${riskPct}%`];
+    const lines = [`CRACK ${Math.round(hole.crack * 100)}%  RISK(2) ${riskPct}%`];
     if (streakPct > 0) lines.push(`STREAK +${streakPct}%`);
     if (below > 0) lines.push(`SONAR ~${below}c BELOW`);
     ctx.font = '800 13px "Trebuchet MS", sans-serif';
     const plateW = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 18;
     const plateH = lines.length * 16 + 8;
-    const plateY = ICE_Y - 34 - plateH;
+    // Stagger alternate holes one row up: plates never cover a
+    // neighbour's numbers, even at the 96px minimum drill spacing.
+    const plateY = ICE_Y - 34 - plateH - (i % 2 === 1 ? 44 : 0);
     // The selected hole's plate steps aside so the tension arc and the
     // angler never cover the numbers the decision depends on.
     const plateX = Math.max(plateW / 2 + 6, Math.min(VIEW.width - plateW / 2 - 6,

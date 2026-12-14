@@ -38,10 +38,12 @@ Each night lasts **2 minutes**:
    that changes the next run (longer line, wider green zone, deeper
    sonar, warm lamp, a fourth hole). `L` shows the species album.
 6. **Orders** — the market posts **3 orders a night, one per depth
-   layer** (bottom-left board): land that species and the bonus
+   layer** (slim dock along the lake floor, gold **ORDER** rings on
+   wanted fish in the water): land that species and the bonus
    (half the order's base value again, +10% per night) pays on the
    spot. Sonar stops being only about value — sometimes the cheap
-   shallow fish is the one the market is begging for.
+   shallow fish is the one the market is begging for. While hauling,
+   a chip beside the lure prices the chain on the line.
 
 When the **aurora surges**, the sky flares and Aurora Koi rise in
 midwater for a few seconds at x5 value. Drop everything.
@@ -67,8 +69,11 @@ midwater for a few seconds at x5 value. Drop everything.
 
 Three depth layers (Shallows, Midwater, The Deep), 3 market orders a
 night, 5 gear lines with 13 levels between them, and twelve original
-species, each with its own pull rhythm in the tension fight — darting,
-pulsing, heavy, steady — so every catch has to be read, not mashed.
+species, each with its own silhouette (deep spiny perch, beaked pike,
+plated sturgeon with a shark tail, ribbon-finned koi, whiskered
+catfish, crystal eel) and its own pull rhythm in the tension fight —
+darting, pulsing, heavy, steady — so every catch has to be read, not
+mashed.
 All art is drawn in code on one canvas; all sound is synthesized with
 WebAudio. There are no external assets.
 
@@ -76,8 +81,8 @@ WebAudio. There are no external assets.
 
 Real renders of the game at 1280x720, in `screenshots/`:
 
-- `1-cover.jpg` — Aurora Surge: koi on the line, chain of three,
-  tension arc in the green, catch log showing the night's worth.
+- `1-cover.jpg` — Aurora Surge: koi on the line, chain of three
+  priced on the chip, tension arc in the green, order dock below.
 - `2-sonar.jpg` — sonar sweep revealing species, layer, and value.
 - `3-tension.jpg` — hauling two deep giants, needle near the red.
 - `4-shop.jpg` — the night market: sell the creel, buy gear.

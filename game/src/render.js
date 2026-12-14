@@ -236,13 +236,34 @@ function drawSonar(ctx, state) {
 
 // One fish, drawn from its species recipe: body, tail wag, fins,
 // markings, eye. `silhouette` renders the dark album/sonar shape.
+// Body plan per species: height ratio, tail and dorsal style, snout.
+// Silhouettes must read apart at thumbnail size — a perch is deep and
+// spiny, a pike is a torpedo with a beak, a sturgeon carries plates
+// and a shark tail, the koi trails ribbons.
+const BODY_PLANS = {
+  minnow:   { h: 0.34, tail: 'fork',    dorsal: 'small',  snout: 0.5 },
+  smelt:    { h: 0.3,  tail: 'fork',    dorsal: 'small',  snout: 0.54 },
+  perch:    { h: 0.58, tail: 'round',   dorsal: 'spiny',  snout: 0.48 },
+  pike:     { h: 0.3,  tail: 'fork',    dorsal: 'rear',   snout: 0.66 },
+  trout:    { h: 0.42, tail: 'square',  dorsal: 'sail',   snout: 0.52 },
+  burbot:   { h: 0.3,  tail: 'round',   dorsal: 'long',   snout: 0.5 },
+  char:     { h: 0.46, tail: 'fork',    dorsal: 'sail',   snout: 0.5 },
+  koi:      { h: 0.44, tail: 'ribbon',  dorsal: 'sail',   snout: 0.5 },
+  sturgeon: { h: 0.36, tail: 'shark',   dorsal: 'rear',   snout: 0.64 },
+  eel:      { h: 0.2,  tail: 'ribbon',  dorsal: 'fringe', snout: 0.54 },
+  catfish:  { h: 0.44, tail: 'round',   dorsal: 'sail',   snout: 0.52 },
+  salmon:   { h: 0.44, tail: 'fork',    dorsal: 'sail',   snout: 0.56 },
+};
+
 export function drawFish(ctx, fish, time, options = {}) {
   const sp = fish.species;
+  const plan = BODY_PLANS[sp.shape] || BODY_PLANS.trout;
   const scale = options.scale || 1;
   const len = sp.length * scale;
-  const hgt = len * (sp.eel ? 0.2 : 0.42);
+  const hgt = len * plan.h;
   const dir = fish.dir || 1;
   const wag = Math.sin(time * (sp.eel ? 7 : 5.2) + (fish.phase || 0)) * 0.22;
+  const nose = len * plan.snout;
 
   ctx.save();
   ctx.translate(fish.x, fish.y);
@@ -253,27 +274,77 @@ export function drawFish(ctx, fish, time, options = {}) {
   const belly = options.silhouette ? '#12244d' : sp.belly;
   const fin = options.silhouette ? '#12244d' : sp.fin;
 
-  // Tail fin, wagging.
+  // Tail fin, wagging — style per body plan.
   ctx.fillStyle = fin;
   ctx.save();
   ctx.translate(-len * 0.44, 0);
   ctx.rotate(wag);
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(-len * 0.3, -hgt * 0.62);
-  ctx.quadraticCurveTo(-len * 0.2, 0, -len * 0.3, hgt * 0.62);
+  if (plan.tail === 'fork') {
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-len * 0.3, -hgt * 0.6);
+    ctx.quadraticCurveTo(-len * 0.17, 0, -len * 0.3, hgt * 0.6);
+    ctx.quadraticCurveTo(-len * 0.12, 0, 0, 0);
+  } else if (plan.tail === 'shark') {
+    // Heterocercal: long upper lobe, short lower lobe.
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-len * 0.3, -hgt * 0.55, -len * 0.38, -hgt * 0.95);
+    ctx.quadraticCurveTo(-len * 0.16, -hgt * 0.25, -len * 0.2, hgt * 0.3);
+    ctx.quadraticCurveTo(-len * 0.08, hgt * 0.12, 0, 0);
+  } else if (plan.tail === 'ribbon') {
+    const sway = Math.sin(time * 6 + (fish.phase || 0)) * hgt * 0.18;
+    ctx.moveTo(0, -hgt * 0.18);
+    ctx.quadraticCurveTo(-len * 0.3, -hgt * 0.55 + sway, -len * 0.4, -hgt * 0.2 + sway);
+    ctx.quadraticCurveTo(-len * 0.27, sway, -len * 0.4, hgt * 0.38 + sway);
+    ctx.quadraticCurveTo(-len * 0.27, hgt * 0.45 + sway, 0, hgt * 0.18);
+  } else if (plan.tail === 'round') {
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-len * 0.28, -hgt * 0.52, -len * 0.32, 0);
+    ctx.quadraticCurveTo(-len * 0.28, hgt * 0.52, 0, 0);
+  } else { // square
+    ctx.moveTo(0, -hgt * 0.14);
+    ctx.lineTo(-len * 0.25, -hgt * 0.46);
+    ctx.lineTo(-len * 0.25, hgt * 0.46);
+    ctx.lineTo(0, hgt * 0.14);
+  }
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 
-  // Dorsal fin.
+  // Dorsal fin — spiny comb, rear-set, long low ridge, eel fringe, sail.
+  ctx.fillStyle = fin;
   ctx.beginPath();
-  ctx.moveTo(-len * 0.18, -hgt * 0.4);
-  ctx.quadraticCurveTo(len * 0.02, -hgt * 0.95, len * 0.24, -hgt * 0.36);
-  ctx.quadraticCurveTo(len * 0.02, -hgt * 0.5, -len * 0.18, -hgt * 0.4);
+  if (plan.dorsal === 'spiny') {
+    ctx.moveTo(-len * 0.3, -hgt * 0.42);
+    for (let i = 0; i < 5; i++) {
+      const bx = -len * 0.3 + i * len * 0.11;
+      ctx.lineTo(bx + len * 0.045, -hgt * (0.8 - i * 0.05));
+      ctx.lineTo(bx + len * 0.09, -hgt * 0.46);
+    }
+    ctx.quadraticCurveTo(-len * 0.05, -hgt * 0.34, -len * 0.3, -hgt * 0.42);
+  } else if (plan.dorsal === 'rear') {
+    ctx.moveTo(-len * 0.42, -hgt * 0.34);
+    ctx.quadraticCurveTo(-len * 0.3, -hgt * 0.92, -len * 0.14, -hgt * 0.4);
+    ctx.quadraticCurveTo(-len * 0.3, -hgt * 0.42, -len * 0.42, -hgt * 0.34);
+  } else if (plan.dorsal === 'long' || plan.dorsal === 'fringe') {
+    ctx.moveTo(-len * 0.44, -hgt * 0.3);
+    ctx.quadraticCurveTo(0, -hgt * 0.72, len * 0.3, -hgt * 0.36);
+    ctx.quadraticCurveTo(0, -hgt * 0.42, -len * 0.44, -hgt * 0.3);
+  } else if (plan.dorsal === 'small') {
+    ctx.moveTo(-len * 0.1, -hgt * 0.42);
+    ctx.quadraticCurveTo(len * 0.06, -hgt * 0.82, len * 0.2, -hgt * 0.38);
+    ctx.quadraticCurveTo(len * 0.04, -hgt * 0.48, -len * 0.1, -hgt * 0.42);
+  } else { // sail
+    ctx.moveTo(-len * 0.18, -hgt * 0.4);
+    ctx.quadraticCurveTo(len * 0.02, -hgt * 0.95, len * 0.24, -hgt * 0.36);
+    ctx.quadraticCurveTo(len * 0.02, -hgt * 0.5, -len * 0.18, -hgt * 0.4);
+  }
+  ctx.closePath();
   ctx.fill();
 
-  // Body with a light belly.
+  // Body with a light belly. Pike and sturgeon stretch into a beak;
+  // the catfish head is broad and flat.
+  const headTop = sp.shape === 'catfish' ? 0.3 : 0.36;
   const grad = ctx.createLinearGradient(0, -hgt / 2, 0, hgt / 2);
   grad.addColorStop(0, body);
   grad.addColorStop(0.62, body);
@@ -282,31 +353,45 @@ export function drawFish(ctx, fish, time, options = {}) {
   ctx.beginPath();
   ctx.moveTo(-len * 0.5, 0);
   ctx.quadraticCurveTo(-len * 0.22, -hgt * 0.58, len * 0.16, -hgt * 0.5);
-  ctx.quadraticCurveTo(len * 0.46, -hgt * 0.34, len * 0.52, 0);
-  ctx.quadraticCurveTo(len * 0.46, hgt * 0.36, len * 0.14, hgt * 0.5);
+  ctx.quadraticCurveTo(len * headTop, -hgt * 0.42, nose, 0);
+  ctx.quadraticCurveTo(len * headTop, hgt * 0.44, len * 0.14, hgt * 0.5);
   ctx.quadraticCurveTo(-len * 0.24, hgt * 0.56, -len * 0.5, 0);
   ctx.fill();
 
-  if (!options.silhouette) drawMarkings(ctx, sp, len, hgt);
+  if (!options.silhouette) drawMarkings(ctx, sp, len, hgt, nose);
 
-  // Pectoral fin, fluttering.
+  // Pectoral fin, fluttering — the koi trails a ribbon instead.
   ctx.fillStyle = fin;
   ctx.save();
   ctx.translate(len * 0.16, hgt * 0.16);
   ctx.rotate(0.5 + Math.sin(time * 8 + (fish.phase || 0)) * 0.3);
   ctx.beginPath();
-  ctx.ellipse(0, hgt * 0.16, len * 0.1, hgt * 0.2, 0.4, 0, Math.PI * 2);
+  if (sp.shape === 'koi') {
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-len * 0.05, hgt * 0.55, -len * 0.22, hgt * 0.85);
+    ctx.quadraticCurveTo(-len * 0.02, hgt * 0.5, len * 0.09, hgt * 0.22);
+  } else {
+    ctx.ellipse(0, hgt * 0.16, len * 0.1, hgt * 0.2, 0.4, 0, Math.PI * 2);
+  }
   ctx.fill();
   ctx.restore();
 
-  if (sp.whiskers && !options.silhouette) {
+  if ((sp.whiskers || sp.shape === 'burbot') && !options.silhouette) {
+    // Catfish whiskers sweep sideways; the burbot wears one chin barbel.
     ctx.strokeStyle = 'rgba(230, 220, 255, 0.85)';
     ctx.lineWidth = 1.6;
-    for (const s of [-1, 1]) {
+    if (sp.shape === 'burbot') {
       ctx.beginPath();
-      ctx.moveTo(len * 0.48, hgt * 0.12 * s);
-      ctx.quadraticCurveTo(len * 0.66, hgt * 0.3 * s, len * 0.74, hgt * 0.16 * s);
+      ctx.moveTo(nose * 0.82, hgt * 0.34);
+      ctx.quadraticCurveTo(nose * 0.8, hgt * 0.72, nose * 0.62, hgt * 0.8);
       ctx.stroke();
+    } else {
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(len * 0.48, hgt * 0.12 * s);
+        ctx.quadraticCurveTo(len * 0.66, hgt * 0.3 * s, len * 0.74, hgt * 0.16 * s);
+        ctx.stroke();
+      }
     }
   }
 
@@ -317,22 +402,23 @@ export function drawFish(ctx, fish, time, options = {}) {
     ctx.beginPath();
     ctx.arc(len * 0.3, 0, hgt * 0.34, -1.1, 1.1);
     ctx.stroke();
+    const eyeX = Math.min(len * 0.38, nose - len * 0.09);
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(len * 0.38, -hgt * 0.14, Math.max(2.4, hgt * 0.13), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeX, -hgt * 0.14, Math.max(2.4, hgt * 0.13), 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#14264d';
-    ctx.beginPath(); ctx.arc(len * 0.4, -hgt * 0.14, Math.max(1.4, hgt * 0.075), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeX + len * 0.02, -hgt * 0.14, Math.max(1.4, hgt * 0.075), 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
 
-function drawMarkings(ctx, sp, len, hgt) {
+function drawMarkings(ctx, sp, len, hgt, nose = len * 0.52) {
   ctx.save();
   // Clip markings to the body silhouette.
   ctx.beginPath();
   ctx.moveTo(-len * 0.5, 0);
   ctx.quadraticCurveTo(-len * 0.22, -hgt * 0.58, len * 0.16, -hgt * 0.5);
-  ctx.quadraticCurveTo(len * 0.46, -hgt * 0.34, len * 0.52, 0);
-  ctx.quadraticCurveTo(len * 0.46, hgt * 0.36, len * 0.14, hgt * 0.5);
+  ctx.quadraticCurveTo(len * 0.36, -hgt * 0.42, nose, 0);
+  ctx.quadraticCurveTo(len * 0.36, hgt * 0.44, len * 0.14, hgt * 0.5);
   ctx.quadraticCurveTo(-len * 0.24, hgt * 0.56, -len * 0.5, 0);
   ctx.clip();
   ctx.fillStyle = sp.markColor;
@@ -382,9 +468,36 @@ function drawMarkings(ctx, sp, len, hgt) {
 }
 
 function drawFishSchool(ctx, state) {
+  const wanted = new Set((state.orders || []).filter((o) => !o.done).map((o) => o.speciesId));
   for (const f of state.fish) {
     if (f.hooked) continue;
     const revealed = f.revealedUntil > state.time;
+    if (wanted.has(f.species.id)) {
+      // Market-order target: a gold ring in the water itself, so the
+      // board is readable where the decision happens — no panel needed.
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 215, 92, 0.9)';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -state.time * 14;
+      ctx.beginPath();
+      ctx.ellipse(f.x, f.y, f.species.length * 0.66, f.species.length * 0.27, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '800 11px "Trebuchet MS", sans-serif';
+      const tag = 'ORDER';
+      const tw = ctx.measureText(tag).width + 14;
+      const tx = Math.max(4, Math.min(VIEW.width - tw - 4, f.x - tw / 2));
+      const ty = Math.min(VIEW.height - 68, f.y + f.species.length * 0.27 + 5);
+      ctx.fillStyle = 'rgba(92, 58, 8, 0.88)';
+      roundRect(ctx, tx, ty, tw, 18, 9);
+      ctx.fill();
+      ctx.fillStyle = '#ffd75c';
+      ctx.textAlign = 'center';
+      ctx.fillText(tag, tx + tw / 2, ty + 13);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
     if (revealed) {
       // Sonar highlight ring + name tag with layer and value.
       ctx.strokeStyle = 'rgba(120, 255, 220, 0.8)';
@@ -434,6 +547,28 @@ function drawLineAndLure(ctx, state) {
   const positions = chainPositions(lure, state.time);
   for (const p of positions) {
     drawFish(ctx, { ...p.fish, x: p.x, y: p.y, dir: 1 }, state.time, { angle: -0.9 + p.angle });
+  }
+
+  // Chain value chip: what is on the line right now, surge included,
+  // so the haul-or-ease decision carries its price tag with it.
+  if (state.phase === 'ascend' && state.lure.chain.length > 0) {
+    const chain = state.lure.chain;
+    const worth = chain.reduce((sum, f) => sum + f.species.value * (f.species.surgeOnly ? 5 : 1), 0);
+    const label = `CHAIN ${chain.length} fish · ${worth}c on the line`;
+    ctx.font = '800 15px "Trebuchet MS", sans-serif';
+    const w = ctx.measureText(label).width + 30;
+    const cx = Math.max(w / 2 + 6, Math.min(VIEW.width - w / 2 - 6, lure.x + 136));
+    const cy = Math.max(216, lure.y - 26);
+    ctx.fillStyle = 'rgba(8, 26, 52, 0.85)';
+    roundRect(ctx, cx - w / 2, cy - 17, w, 34, 17);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd75c';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = '#ffe9b8';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, cx, cy + 5);
+    ctx.textAlign = 'left';
   }
 
   // The glowing lure itself.
@@ -739,7 +874,7 @@ function drawTensionArc(ctx, state) {
   if (danger > 0.04) {
     const dw = 230;
     const dx = VIEW.width / 2 - dw / 2;
-    const dy = VIEW.height - 34;
+    const dy = VIEW.height - 78;
     ctx.fillStyle = 'rgba(8, 26, 52, 0.88)';
     roundRect(ctx, dx - 86, dy - 7, dw + 100, 24, 12); ctx.fill();
     ctx.strokeStyle = danger > 0.66 ? '#ff5c5c' : '#ffb35c';

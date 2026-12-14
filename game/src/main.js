@@ -568,7 +568,7 @@ function stageShot(name) {
     place('frost-minnow', 250, 280);
     place('pale-perch', 1020, 300, -1);
     place('violet-burbot', 300, 470);
-    place('indigo-sturgeon', 812, 600, -1);
+    place('indigo-sturgeon', 812, 588, -1);
     place('crystal-eel', 452, 648);
     place('teal-trout', 1060, 450, -1);
     state.lure = createLure(640);
@@ -604,8 +604,8 @@ function stageShot(name) {
     place('snow-pikelet', 830, 300, -1);
     place('teal-trout', 520, 452);
     place('moon-char', 790, 486, -1);
-    place('indigo-sturgeon', 610, 628);
-    place('starback-catfish', 828, 642, -1);
+    place('indigo-sturgeon', 610, 606);
+    place('starback-catfish', 828, 632, -1);
     for (const f of state.fish) {
       if (Math.hypot(f.x - 640, f.y - WATER_TOP) < 470) f.revealedUntil = state.time + 60;
     }

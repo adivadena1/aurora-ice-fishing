@@ -95,62 +95,62 @@ function drawPrompt(ctx, state) {
   ctx.textAlign = 'left';
 }
 
-// The market order board, always on screen: three orders, one per
-// layer, with live progress. This is the night's checklist — the
-// controls live in the prompt line and the H help panel instead.
+// The bottom dock: one slim bar on the lake floor carrying the whole
+// order board and the latest landing. The deep water above it stays
+// clear for fish — the board used to sit in two corner panels over
+// exactly the giants the player is hunting. Full order detail also
+// lives in the shop panel; order targets carry a gold ring in the
+// water (render.js), so nothing is lost by going slim.
+function shortName(name) {
+  return name.replace('Elder Glacier ', '').replace('Indigo ', '').replace('Violet ', '');
+}
+
 function drawOrdersCard(ctx, state) {
   if (state.overlay || !state.orders?.length) return;
-  const w = 356;
-  const h = 40 + state.orders.length * 24;
-  const x = 14;
-  const y = VIEW.height - h - 14;
-  panel(ctx, x, y, w, h, 0.74);
+  const y = VIEW.height - 40;
+  panel(ctx, 14, y, 742, 32, 0.8);
   ctx.font = `800 14px ${FONT}`;
   ctx.fillStyle = '#ffd75c';
-  ctx.fillText('MARKET ORDERS — bonus paid on landing', x + 14, y + 23);
+  ctx.fillText('ORDERS', 28, y + 21);
+  let x = 108;
   state.orders.forEach((order, i) => {
-    const ry = y + 48 + i * 24;
-    ctx.font = `700 15px ${FONT}`;
+    if (i > 0) {
+      ctx.fillStyle = 'rgba(159, 232, 255, 0.45)';
+      ctx.fillText('·', x, y + 21);
+      x += 14;
+    }
+    ctx.font = `700 14.5px ${FONT}`;
     ctx.fillStyle = order.done ? '#5cf2b8' : '#eafcff';
-    const box = order.done ? '✓' : '○';
-    ctx.fillText(`${box} ${order.speciesName} ${order.have}/${order.need} · ${order.layerName}`, x + 14, ry);
-    ctx.textAlign = 'right';
+    const text = `${order.done ? '✓' : '○'} ${shortName(order.speciesName)} ${order.have}/${order.need}`;
+    ctx.fillText(text, x, y + 21);
+    x += ctx.measureText(text).width + 6;
     ctx.fillStyle = order.done ? '#5cf2b8' : '#ffd75c';
-    ctx.fillText(order.done ? 'PAID' : `+${order.reward}c`, x + w - 14, ry);
-    ctx.textAlign = 'left';
+    const reward = order.done ? 'PAID' : `+${order.reward}c`;
+    ctx.fillText(reward, x, y + 21);
+    x += ctx.measureText(reward).width + 12;
   });
 }
 
-// The catch log: last landings with quality and value, plus the running
-// worth of the night — the shop's other half, always on screen.
+// The catch log, docked beside the orders: latest landing plus what
+// the night is worth so far. The full log is in the night summary.
 function drawCatchLog(ctx, state) {
-  const w = 322;
-  const rows = Math.max(1, Math.min(4, state.log.length));
-  const h = 44 + rows * 21;
+  const w = 496;
   const x = VIEW.width - w - 14;
-  const y = VIEW.height - h - 14;
-  panel(ctx, x, y, w, h, 0.72);
+  const y = VIEW.height - 40;
+  panel(ctx, x, y, w, 32, 0.8);
   ctx.font = `800 14px ${FONT}`;
   ctx.fillStyle = '#8affc8';
-  ctx.fillText('CATCH LOG', x + 14, y + 22);
+  ctx.fillText('CATCH LOG', x + 14, y + 21);
+  ctx.font = `700 14.5px ${FONT}`;
+  const last = state.log[state.log.length - 1];
+  ctx.fillStyle = !last ? '#9fc8e8'
+    : last.quality === 'Perfect' ? '#ffe98a'
+    : last.quality === 'Pristine' ? '#b8ffe8' : '#eafcff';
+  ctx.fillText(last ? `${last.quality} ${shortName(last.name)} +${last.value}c` : 'nothing landed yet', x + 112, y + 21);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd75c';
-  ctx.fillText(`night worth ${state.nightValue}c`, x + w - 14, y + 22);
+  ctx.fillText(`night worth ${state.nightValue}c`, x + w - 14, y + 21);
   ctx.textAlign = 'left';
-  ctx.font = `600 13.5px ${FONT}`;
-  if (state.log.length === 0) {
-    ctx.fillStyle = '#9fc8e8';
-    ctx.fillText('Nothing landed yet — the deep is waiting.', x + 14, y + 46);
-  }
-  state.log.slice(-4).forEach((entry, i) => {
-    const ry = y + 46 + i * 21;
-    ctx.fillStyle = entry.quality === 'Perfect' ? '#ffe98a' : entry.quality === 'Pristine' ? '#b8ffe8' : '#eafcff';
-    ctx.fillText(`${entry.quality} ${entry.name}`, x + 14, ry);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#ffd75c';
-    ctx.fillText(`+${entry.value}c`, x + w - 14, ry);
-    ctx.textAlign = 'left';
-  });
 }
 
 function drawSurgeBanner(ctx, state) {
@@ -341,8 +341,8 @@ function drawHelpPanel(ctx, state) {
     ['', 'slack shakes fish free. Green time earns Pristine/Perfect.'],
     ['5 · SELL', 'E opens the night market: sell the creel, buy gear that'],
     ['', 'changes the next run. L shows the species album.'],
-    ['ORDERS', 'The market posts 3 orders a night (bottom left), one per'],
-    ['', 'layer. Land the species, the bonus pays on the spot.'],
+    ['ORDERS', 'The market posts 3 orders a night (bottom dock), one per'],
+    ['', 'layer. Gold-ringed fish are wanted: land one, bonus pays.'],
     ['SURGE', 'When the aurora flares, Aurora Koi rise in midwater'],
     ['', 'for a few seconds at x5 value. Drop everything.'],
   ];
